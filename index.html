@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Моя школа — Кабинет старосты 7-Б</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  html, body { height: 100%; background: #f0f2f5; color: #1f2937; overflow: hidden; }
+  body { display: flex; flex-direction: column; }
+
+  header { background: #1a3a6c; color: #fff; height: 52px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; border-bottom: 1px solid #132c52; gap: 10px; }
+  .h-left { display: flex; align-items: center; gap: 12px; }
+  .logo { font-weight: 700; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+  .badge-cls { background: #0077ff; padding: 3px 9px; border-radius: 5px; font-size: 12px; font-weight: 600; }
+  .h-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .h-select { background: #122a50; color: #fff; border: 1px solid #35588f; border-radius: 6px; padding: 5px 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .sync-pill { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.12); padding: 5px 11px; border-radius: 16px; font-size: 12px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+  .dot.err { background: #f59e0b; }
+
+  .workspace { display: flex; flex: 1; height: calc(100vh - 52px); overflow: hidden; }
+  aside { width: 210px; background: #142c52; color: #cbd5e1; padding: 14px 10px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+  .nav-btn { background: transparent; border: none; color: #e2e8f0; text-align: left; padding: 10px 12px; border-radius: 7px; cursor: pointer; font-size: 13.5px; display: flex; align-items: center; gap: 8px; }
+  .nav-btn:hover { background: rgba(255,255,255,0.08); }
+  .nav-btn.active { background: #0077ff; color: #fff; font-weight: 600; }
+
+  main { flex: 1; display: flex; flex-direction: column; padding: 14px; overflow: hidden; height: 100%; }
+  .subbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-shrink: 0; gap: 10px; flex-wrap: wrap; }
+  .subbar h2 { font-size: 16px; color: #1a3a6c; }
+  .actions { display: flex; gap: 8px; align-items: center; }
+  .btn { background: #0077ff; color: #fff; border: none; padding: 7px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn:hover { background: #0060d1; }
+  .btn-green { background: #16a34a; }
+  .btn-green:hover { background: #15803d; }
+
+  .tab-pane { display: none; flex: 1; height: 100%; overflow: hidden; }
+  .tab-pane.active { display: flex; flex-direction: column; }
+
+  .journal-split { display: grid; grid-template-columns: 1fr 330px; gap: 14px; flex: 1; height: 100%; overflow: hidden; }
+  @media (max-width: 1000px) {
+    html, body { overflow: auto; height: auto; }
+    .workspace { flex-direction: column; height: auto; }
+    aside { width: 100%; flex-direction: row; overflow-x: auto; }
+    .journal-split { grid-template-columns: 1fr; height: auto; }
+  }
+
+  .card { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+  .card-head { padding: 10px 14px; background: #f8fafc; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 14px; flex-shrink: 0; gap: 8px; }
+  .search-inp { padding: 5px 9px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 12.5px; width: 190px; }
+
+  .table-area { flex: 1; overflow: auto; display: flex; flex-direction: column; background: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.stretch-table { height: 100%; }
+  th, td { border: 1px solid #e2e8f0; padding: 5px 8px; text-align: center; }
+  th { background: #f1f5f9; color: #334155; font-weight: 700; position: sticky; top: 0; z-index: 4; white-space: nowrap; }
+  th.th-purple { background: #ede9fe; color: #5b21b6; }
+  td.fio-cell { text-align: left; font-weight: 500; white-space: nowrap; min-width: 245px; position: sticky; left: 0; background: #fff; z-index: 2; }
+  th.fio-th { position: sticky; left: 0; z-index: 5; text-align: left; }
+  tr:hover td { background: #f8fafc; }
+  tr:hover td.fio-cell { background: #f1f5f9; }
+  .col-today { background: #fefce8 !important; }
+
+  select.mark-sel { width: 46px; height: 26px; border: 1px solid #cbd5e1; border-radius: 4px; font-weight: 700; text-align: center; cursor: pointer; font-size: 12.5px; }
+  .m-plus, .m-5 { background: #dcfce7; color: #166534; }
+  .m-4 { background: #dbeafe; color: #1e40af; }
+  .m-3, .m-O, .m-B, .m-U { background: #fef3c7; color: #92400e; }
+  .m-2, .m-H { background: #fee2e2; color: #991b1b; }
+
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 5px; font-weight: 700; font-size: 12.5px; }
+  .p-good { background: #dcfce7; color: #166534; }
+  .p-warn { background: #fef3c7; color: #92400e; }
+  .p-bad { background: #fee2e2; color: #991b1b; }
+
+  .rem-form { padding: 12px; border-bottom: 1px solid #e5e7eb; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+  .rem-form select, .rem-form input { width: 100%; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+  .rem-feed { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .rem-card { border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 7px; padding: 9px 26px 9px 10px; font-size: 12.5px; position: relative; }
+  .rem-top { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 3px; gap: 6px; }
+  .rem-meta { font-size: 11px; color: #64748b; margin-top: 4px; }
+  .del-x { position: absolute; right: 7px; top: 8px; background: none; border: none; color: #94a3b8; cursor: pointer; font-weight: 700; }
+  .del-x:hover { color: #ef4444; }
+
+  .sched-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; padding: 14px; overflow-y: auto; flex: 1; }
+  .day-box { border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; background: #fff; }
+  .day-title { background: #1a3a6c; color: #fff; padding: 8px 12px; font-weight: 700; font-size: 13.5px; }
+  .les-row { display: flex; justify-content: space-between; padding: 7px 12px; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-left">
+    <div class="logo"><span>моя школа</span><span class="badge-cls">7-Б • Кабинет старосты</span></div>
+  </div>
+  <div class="h-right">
+    <select id="schoolSelect" class="h-select">
+      <option value="sosh2">МАОУ «СОШ №2»</option>
+      <option value="sosh3">МАОУ «СОШ №3»</option>
+    </select>
+    <select id="staffSelect" class="h-select">
+      <option value="Зыков Ратибор Вячеславович (Староста)">Зыков Ратибор Вячеславович • СТАРОСТА</option>
+      <option value="Моторина Анастасия Олеговна (Сотрудник)">Моторина Анастасия Олеговна • СОТРУДНИК</option>
+      <option value="Рябов Иван Сергеевич (Сотрудник)">Рябов Иван Сергеевич • СОТРУДНИК</option>
+    </select>
+    <div class="sync-pill"><span class="dot" id="syncDot"></span><span id="syncText">Онлайн • Реальное время</span></div>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside>
+    <button class="nav-btn active" data-tab="journal">📋 Журнал 7-Б класса</button>
+    <button class="nav-btn" data-tab="rating">🏆 Живой рейтинг 7-Б</button>
+    <button class="nav-btn" data-tab="schedule">📅 Расписание недели</button>
+  </aside>
+
+  <main>
+    <div class="subbar">
+      <h2 id="pageTitle">МАОУ «СОШ №2» — Журнал 7-Б класса (Кл. рук. Швецова М.Г.)</h2>
+      <div class="actions">
+        <button class="btn" id="btnAddDay">+ Добавить день</button>
+        <button class="btn btn-green" id="btnExport">📥 Скачать Excel (.csv)</button>
+      </div>
+    </div>
+
+    <div id="tab-journal" class="tab-pane active">
+      <div class="journal-split">
+        <div class="card">
+          <div class="card-head">
+            <span>Список учащихся 7-Б класса (24 чел.)</span>
+            <input type="text" id="searchInput" class="search-inp" placeholder="Поиск по фамилии...">
+          </div>
+          <div class="table-area">
+            <table id="journalTable" class="stretch-table"></table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span>⚡ Похвала, дежурство и замечания</span></div>
+          <div class="rem-form">
+            <select id="remStudent"></select>
+            <select id="remType">
+              <option value="5">Похвала (+5 баллов)</option>
+              <option value="3">Дежурство (+3 балла)</option>
+              <option value="3_help">Помощь классу (+3 балла)</option>
+              <option value="-10">Замечание (-10 баллов)</option>
+              <option value="-20">Грубое нарушение (-20 баллов)</option>
+            </select>
+            <input type="text" id="remNote" placeholder="Комментарий (урок, причина)...">
+            <button class="btn" id="btnAddRemark">Записать в журнал и рейтинг</button>
+          </div>
+          <div class="rem-feed" id="remFeed"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-rating" class="tab-pane">
+      <div class="card">
+        <div class="card-head"><span>Живой рейтинг дисциплины и активности 7-Б класса (Старт: 100 баллов)</span></div>
+        <div class="table-area">
+          <table id="ratingTable" class="stretch-table"></table>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-schedule" class="tab-pane">
+      <div class="card">
+        <div class="card-head"><span>Постоянное расписание уроков 7-Б класса</span></div>
+        <div class="sched-grid" id="schedGrid"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  var DB_URL = "https://myschool-871fe-default-rtdb.firebaseio.com";
+
+  var STUDENTS = [
+    "Бастраков Никита Максимович",
+    "Булашевская Анастасия Алексеевна",
+    "Глиюн Полина Павловна",
+    "Емельянова Полина Дмитриевна",
+    "Заморникова Мария Владимировна",
+    "Зыков Ратибор Вячеславович",
+    "Иванов Александр Андреевич",
+    "Карауш Степан Игоревич",
+    "Киприн Алексей Викторович",
+    "Корнильев Дмитрий Александрович",
+    "Лягоцкая Таисия Петровна",
+    "Мальцева Марина Алексеевна",
+    "Мармышев Дмитрий Александрович",
+    "Марченко Эвелина Андреевна",
+    "Мистюков Сергей Алексеевич",
+    "Моторина Анастасия Олеговна",
+    "Новосёлова Кристина Дмитриевна",
+    "Пиданов Кирилл Денисович",
+    "Рыбалкина Яна Александровна",
+    "Рябов Иван Сергеевич",
+    "Сыпко Анастасия Ивановна",
+    "Худобородова Елизавета Александровна",
+    "Шевчук Илья Антонович",
+    "Шлегель Екатерина Александровна"
+  ];
+
+  var DEFAULT_DAYS = ["25.11", "26.11"];
+
+  var DEFAULT_MARKS = {
+    "0_0": "+", "0_1": "+",
+    "1_0": "Н", "1_1": "+",
+    "2_0": "+", "2_1": "Н",
+    "3_0": "+", "3_1": "+",
+    "4_0": "+", "4_1": "+",
+    "5_0": "+", "5_1": "+",
+    "6_0": "+", "6_1": "+",
+    "7_0": "Н", "7_1": "Н",
+    "8_0": "+", "8_1": "Н",
+    "9_0": "+", "9_1": "+",
+    "10_0": "Н", "10_1": "Н",
+    "11_0": "+", "11_1": "О",
+    "12_0": "+", "12_1": "О",
+    "13_0": "+", "13_1": "+",
+    "14_0": "Н", "14_1": "+",
+    "15_0": "+", "15_1": "+",
+    "16_0": "+", "16_1": "+",
+    "17_0": "+", "17_1": "+",
+    "18_0": "+", "18_1": "+",
+    "19_0": "+", "19_1": "+",
+    "20_0": "+", "20_1": "+",
+    "21_0": "+", "21_1": "Н",
+    "22_0": "+", "22_1": "+",
+    "23_0": "Н", "23_1": "+"
+  };
+
+  var SCHEDULE = {
+    "Понедельник": [["07:00–07:30","Гр. Математика 7Б (98)"],["08:30–09:10","Классный час 7Б"],["09:20–10:00","География"],["10:15–10:55","Английский язык"],["11:10–11:50","Литература"],["12:00–12:40","Алгебра"],["12:50–13:30","Труд (2 урока)"]],
+    "Вторник": [["08:30–09:10","Читательская грамотность"],["09:20–10:55","Русский язык (2 урока)"],["11:10–11:50","Геометрия"],["12:00–12:40","Физкультура"],["12:50–13:30","Физика"],["13:40–14:20","ИЗО"],["20:00–20:30","Гр. География 7Б (117)"]],
+    "Среда": [["08:30–09:10","История"],["09:20–10:00","Алгебра"],["10:15–10:55","Английский (КР)"],["11:10–11:50","Литература"],["12:00–12:40","Вероятность и статистика"],["12:50–13:30","Информатика"],["13:40–14:20","Биология"],["15:00–15:30","Гр. История 7Б (144)"]],
+    "Четверг": [["07:00–07:30","Гр. Русский 7Б (44)"],["08:30–09:10","Классный час 7Б"],["09:20–10:00","Русский язык"],["10:15–10:55","Физкультура"],["11:10–11:50","Алгебра"],["12:00–12:40","История"],["12:50–13:30","Английский язык"],["13:40–14:20","Физика"],["15:00–15:40","Гр. Физика 7Б (55)"]],
+    "Пятница": [["08:30–09:10","Русский язык"],["09:20–10:00","География"],["10:15–10:55","Практикум по физ. задачам"],["11:10–11:50","Геометрия"],["12:00–12:40","История"],["12:50–13:30","ОФП"]]
+  };
+
+  var currentSchool = "sosh2";
+  var state = {
+    days: DEFAULT_DAYS.slice(),
+    marks: Object.assign({}, DEFAULT_MARKS),
+    remarks: []
+  };
+
+  var remStudentSel = document.getElementById("remStudent");
+  for (var i = 0; i < STUDENTS.length; i++) {
+    var opt = document.createElement("option");
+    opt.value = i;
+    opt.textContent = (i + 1) + ". " + STUDENTS[i];
+    remStudentSel.appendChild(opt);
+  }
+
+  var schedGrid = document.getElementById("schedGrid");
+  Object.keys(SCHEDULE).forEach(function(dayName) {
+    var box = document.createElement("div");
+    box.className = "day-box";
+    var title = document.createElement("div");
+    title.className = "day-title";
+    title.textContent = dayName;
+    box.appendChild(title);
+    SCHEDULE[dayName].forEach(function(pair) {
+      var row = document.createElement("div");
+      row.className = "les-row";
+      row.innerHTML = "<span>" + pair[1] + "</span><span style='color:#64748b'>" + pair[0] + "</span>";
+      box.appendChild(row);
+    });
+    schedGrid.appendChild(box);
+  });
+
+  function getLocalKey() { return "myschool_7b_v5_" + currentSchool; }
+
+  function loadLocal() {
+    try {
+      var raw = localStorage.getItem(getLocalKey());
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.days)) {
+          state.days = parsed.days;
+          state.marks = parsed.marks || {};
+          state.remarks = Array.isArray(parsed.remarks) ? parsed.remarks : [];
+          return;
+        }
+      }
+    } catch (e) {}
+    state = {
+      days: DEFAULT_DAYS.slice(),
+      marks: Object.assign({}, DEFAULT_MARKS),
+      remarks: []
+    };
+  }
+
+  function saveLocal() {
+    try { localStorage.setItem(getLocalKey(), JSON.stringify(state)); } catch (e) {}
+  }
+
+  function setStatus(ok, msg) {
+    var dot = document.getElementById("syncDot");
+    var txt = document.getElementById("syncText");
+    if (ok) { dot.classList.remove("err"); txt.textContent = msg || "Онлайн • Реальное время"; }
+    else { dot.classList.add("err"); txt.textContent = msg || "Автономный режим (ПК)"; }
+  }
+
+  function pushCloud() {
+    saveLocal();
+    fetch(DB_URL + "/schools/" + currentSchool + ".json", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(state)
+    }).then(function(r) {
+      if (r.ok) setStatus(true, "Онлайн • Синхронизировано");
+      else setStatus(false, "Локально (проверьте правила БД)");
+    }).catch(function() {
+      setStatus(false, "Локально (нет сети)");
+    });
+  }
+
+  function pullCloud(initial) {
+    fetch(DB_URL + "/schools/" + currentSchool + ".json")
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        setStatus(true, "Онлайн • Реальное время");
+        if (data && Array.isArray(data.days) && data.days.length > 0) {
+          var next = {
+            days: data.days,
+            marks: data.marks || {},
+            remarks: Array.isArray(data.remarks) ? data.remarks : []
+          };
+          if (JSON.stringify(next) !== JSON.stringify(state)) {
+            state = next;
+            saveLocal();
+            renderAll();
+          }
+        } else if (initial) {
+          pushCloud();
+        }
+      })
+      .catch(function() {
+        setStatus(false, "Автономный режим");
+      });
+  }
+
+  function calcStats() {
+    var list = [];
+    for (var idx = 0; idx < STUDENTS.length; idx++) {
+      var score = 100, plus = 0, n = 0, o = 0, remNeg = 0, remPos = 0;
+      for (var d = 0; d < state.days.length; d++) {
+        var m = state.marks[idx + "_" + d] || "";
+        if (m === "+") plus++;
+        else if (m === "Н") { n++; score -= 1; }
+        else if (m === "О") { o++; score -= 2; }
+        else if (m === "5") score += 2;
+        else if (m === "4") score += 1;
+        else if (m === "3") score -= 3;
+        else if (m === "2") score -= 8;
+      }
+      for (var r = 0; r < state.remarks.length; r++) {
+        var item = state.remarks[r];
+        if (item && Number(item.sIdx) === idx) {
+          var delta = Number(item.delta) || 0;
+          score += delta;
+          if (delta < 0) remNeg++;
+          if (delta > 0) remPos++;
+        }
+      }
+      list.push({ idx: idx, name: STUDENTS[idx], score: score, plus: plus, n: n, o: o, remNeg: remNeg, remPos: remPos });
+    }
+    var sorted = list.slice().sort(function(a, b) { return b.score - a.score || a.idx - b.idx; });
+    var ranks = {};
+    for (var i = 0; i < sorted.length; i++) ranks[sorted[i].idx] = i + 1;
+    return { list: list, sorted: sorted, ranks: ranks };
+  }
+
+  function renderAll() {
+    var calc = calcStats();
+    var query = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+    var opts = ["", "+", "5", "4", "3", "2", "Н", "О", "Б", "У"];
+
+    var jTable = document.getElementById("journalTable");
+    jTable.innerHTML = "";
+    var thead = document.createElement("thead");
+    var trH1 = document.createElement("tr");
+    trH1.innerHTML = "<th rowspan='2'>№</th><th rowspan='2' class='fio-th'>Фамилия Имя Отчество</th><th colspan='" + state.days.length + "' class='th-purple'>Поведение и посещаемость (Учебные дни)</th><th rowspan='2'>Рейтинг</th><th rowspan='2'>Место</th>";
+    var trH2 = document.createElement("tr");
+    for (var d = 0; d < state.days.length; d++) {
+      var thD = document.createElement("th");
+      if (d === state.days.length - 1) thD.className = "col-today";
+      thD.textContent = state.days[d];
+      trH2.appendChild(thD);
+    }
+    thead.appendChild(trH1);
+    thead.appendChild(trH2);
+    jTable.appendChild(thead);
+
+    var tbody = document.createElement("tbody");
+    for (var i = 0; i < calc.list.length; i++) {
+      var st = calc.list[i];
+      if (query && st.name.toLowerCase().indexOf(query) === -1) continue;
+      var tr = document.createElement("tr");
+
+      var tdNum = document.createElement("td");
+      tdNum.textContent = st.idx + 1;
+      tr.appendChild(tdNum);
+
+      var tdFio = document.createElement("td");
+      tdFio.className = "fio-cell";
+      tdFio.textContent = st.name;
+      tr.appendChild(tdFio);
+
+      for (var d2 = 0; d2 < state.days.length; d2++) {
+        var tdCell = document.createElement("td");
+        if (d2 === state.days.length - 1) tdCell.className = "col-today";
+        var curVal = state.marks[st.idx + "_" + d2] || "";
+        var sel = document.createElement("select");
+        sel.className = "mark-sel " + (curVal === "+" ? "m-plus" : (curVal ? "m-" + curVal : ""));
+        sel.setAttribute("data-s", st.idx);
+        sel.setAttribute("data-d", d2);
+        for (var oIdx = 0; oIdx < opts.length; oIdx++) {
+          var op = document.createElement("option");
+          op.value = opts[oIdx];
+          op.textContent = opts[oIdx];
+          if (opts[oIdx] === curVal) op.selected = true;
+          sel.appendChild(op);
+        }
+        sel.addEventListener("change", function(ev) {
+          var sI = ev.target.getAttribute("data-s");
+          var dI = ev.target.getAttribute("data-d");
+          state.marks[sI + "_" + dI] = ev.target.value;
+          renderAll();
+          pushCloud();
+        });
+        tdCell.appendChild(sel);
+        tr.appendChild(tdCell);
+      }
+
+      var pCls = st.score >= 95 ? "p-good" : (st.score >= 80 ? "p-warn" : "p-bad");
+      var tdSc = document.createElement("td");
+      tdSc.innerHTML = "<span class='pill " + pCls + "'>" + st.score + "</span>";
+      tr.appendChild(tdSc);
+
+      var tdRk = document.createElement("td");
+      tdRk.innerHTML = "<b>" + calc.ranks[st.idx] + "</b>";
+      tr.appendChild(tdRk);
+
+      tbody.appendChild(tr);
+    }
+    jTable.appendChild(tbody);
+
+    var rTable = document.getElementById("ratingTable");
+    rTable.innerHTML = "";
+    var rHead = document.createElement("thead");
+    rHead.innerHTML = "<tr><th>Место</th><th class='fio-th'>ФИО ученика</th><th>Балл рейтинга</th><th>Присутствий (+)</th><th>Пропусков (Н)</th><th>Опозданий (О)</th><th>Поощрений</th><th>Замечаний</th><th>Статус</th></tr>";
+    rTable.appendChild(rHead);
+
+    var rBody = document.createElement("tbody");
+    for (var k = 0; k < calc.sorted.length; k++) {
+      var sItem = calc.sorted[k];
+      var trR = document.createElement("tr");
+      var badgeCls = sItem.score >= 95 ? "p-good" : (sItem.score >= 80 ? "p-warn" : "p-bad");
+      var statusTxt = sItem.score >= 95 ? "Образцовое поведение" : (sItem.score >= 80 ? "Есть замечания" : "Зона риска • кл. рук.");
+      trR.innerHTML = "<td><b>" + (k + 1) + "</b></td><td class='fio-cell'>" + sItem.name + "</td><td><span class='pill " + badgeCls + "'>" + sItem.score + " б.</span></td><td>" + sItem.plus + "</td><td>" + sItem.n + "</td><td>" + sItem.o + "</td><td>" + sItem.remPos + "</td><td><b>" + sItem.remNeg + "</b></td><td>" + statusTxt + "</td>";
+      rBody.appendChild(trR);
+    }
+    rTable.appendChild(rBody);
+
+    var feed = document.getElementById("remFeed");
+    feed.innerHTML = "";
+    if (!state.remarks.length) {
+      feed.innerHTML = "<div style='text-align:center;color:#64748b;padding:20px;font-size:13px'>Записей пока нет. Добавьте похвалу, дежурство или замечание выше.</div>";
+    } else {
+      for (var rIdx = state.remarks.length - 1; rIdx >= 0; rIdx--) {
+        var rObj = state.remarks[rIdx];
+        if (!rObj) continue;
+        var card = document.createElement("div");
+        card.className = "rem-card";
+        var dVal = Number(rObj.delta) || 0;
+        var dBadge = dVal > 0 ? ("+" + dVal + " б.") : (dVal + " б.");
+        var dCls = dVal > 0 ? "p-good" : "p-bad";
+        card.innerHTML = "<div class='rem-top'><span>" + (STUDENTS[rObj.sIdx] || "Ученик") + "</span><span class='pill " + dCls + "'>" + dBadge + "</span></div><div>" + (rObj.label || "") + (rObj.note ? (": " + rObj.note) : "") + "</div><div class='rem-meta'>Внёс: " + (rObj.author || "Староста") + " • " + (rObj.time || "") + "</div>";
+        var delBtn = document.createElement("button");
+        delBtn.className = "del-x";
+        delBtn.textContent = "✕";
+        delBtn.setAttribute("data-ridx", rIdx);
+        delBtn.addEventListener("click", function(ev) {
+          var idxDel = Number(ev.target.getAttribute("data-ridx"));
+          state.remarks.splice(idxDel, 1);
+          renderAll();
+          pushCloud();
+        });
+        card.appendChild(delBtn);
+        feed.appendChild(card);
+      }
+    }
+  }
+
+  var navBtns = document.querySelectorAll(".nav-btn");
+  for (var b = 0; b < navBtns.length; b++) {
+    navBtns[b].addEventListener("click", function(ev) {
+      var targetTab = ev.currentTarget.getAttribute("data-tab");
+      for (var x = 0; x < navBtns.length; x++) navBtns[x].classList.remove("active");
+      ev.currentTarget.classList.add("active");
+      var panes = document.querySelectorAll(".tab-pane");
+      for (var p = 0; p < panes.length; p++) panes[p].classList.remove("active");
+      document.getElementById("tab-" + targetTab).classList.add("active");
+    });
+  }
+
+  document.getElementById("schoolSelect").addEventListener("change", function(ev) {
+    currentSchool = ev.target.value;
+    var schName = currentSchool === "sosh2" ? "МАОУ «СОШ №2»" : "МАОУ «СОШ №3»";
+    document.getElementById("pageTitle").textContent = schName + " — Журнал 7-Б класса (Кл. рук. Швецова М.Г.)";
+    loadLocal();
+    renderAll();
+    pullCloud(true);
+  });
+
+  document.getElementById("searchInput").addEventListener("input", renderAll);
+
+  document.getElementById("btnAddDay").addEventListener("click", function() {
+    var today = new Date();
+    var dd = String(today.getDate()).padStart(2, "0");
+    var mm = String(today.getMonth() + 1).padStart(2, "0");
+    var val = prompt("Введите дату нового учебного дня:", dd + "." + mm);
+    if (val && val.trim()) {
+      state.days.push(val.trim());
+      renderAll();
+      pushCloud();
+    }
+  });
+
+  document.getElementById("btnAddRemark").addEventListener("click", function() {
+    var sIdx = Number(document.getElementById("remStudent").value);
+    var typeSel = document.getElementById("remType");
+    var rawVal = typeSel.value;
+    var delta = rawVal === "3_help" ? 3 : Number(rawVal);
+    var label = typeSel.options[typeSel.selectedIndex].text;
+    var note = document.getElementById("remNote").value.trim();
+    var author = document.getElementById("staffSelect").value;
+    var now = new Date();
+    var tStr = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+
+    state.remarks.push({
+      sIdx: sIdx,
+      delta: delta,
+      label: label,
+      note: note,
+      author: author,
+      time: tStr
+    });
+    document.getElementById("remNote").value = "";
+    renderAll();
+    pushCloud();
+  });
+
+  document.getElementById("btnExport").addEventListener("click", function() {
+    var calc = calcStats();
+    var NL = String.fromCharCode(10);
+    var rows = [];
+    rows.push(["№", "ФИО ученика"].concat(state.days).concat(["Рейтинг", "Место"]).join(";"));
+    for (var i = 0; i < calc.list.length; i++) {
+      var s = calc.list[i];
+      var r = [s.idx + 1, s.name];
+      for (var d = 0; d < state.days.length; d++) r.push(state.marks[s.idx + "_" + d] || "");
+      r.push(s.score);
+      r.push(calc.ranks[s.idx]);
+      rows.push(r.join(";"));
+    }
+    var blob = new Blob(["﻿" + rows.join(NL)], { type: "text/csv;charset=utf-8;" });
+    var link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "Журнал_7Б_" + currentSchool + ".csv";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  });
+
+  loadLocal();
+  renderAll();
+  pullCloud(true);
+  setInterval(function() { pullCloud(false); }, 4000);
+});
+</script>
+</body>
+</html>
